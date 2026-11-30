@@ -1,0 +1,450 @@
+{
+  "inventory": [
+    {
+      "path": "cfpb_complaints_sample.csv",
+      "bytes": 27537757,
+      "type": ".csv"
+    }
+  ],
+  "source_metadata_unchanged": true,
+  "profile": {
+    "rows": 100000,
+    "rows_by_file": {
+      "cfpb_complaints_sample.csv": 100000
+    },
+    "columns_by_file": {
+      "cfpb_complaints_sample.csv": [
+        "date_received",
+        "product",
+        "sub_product",
+        "issue",
+        "sub_issue",
+        "company_public_response",
+        "company",
+        "state",
+        "zip_code",
+        "tags",
+        "submitted_via",
+        "date_sent_to_company",
+        "company_response_to_consumer",
+        "timely_response",
+        "complaint_id"
+      ]
+    },
+    "read_dtype": "All source fields read as strings; no float identifiers.",
+    "sample_inferred_dtypes": {
+      "cfpb_complaints_sample.csv": {
+        "date_received": "object",
+        "product": "object",
+        "sub_product": "object",
+        "issue": "object",
+        "sub_issue": "object",
+        "company_public_response": "object",
+        "company": "object",
+        "state": "object",
+        "zip_code": "object",
+        "tags": "object",
+        "submitted_via": "object",
+        "date_sent_to_company": "object",
+        "company_response_to_consumer": "object",
+        "timely_response": "object",
+        "complaint_id": "int64"
+      }
+    },
+    "null_counts_before": {
+      "date_received": 0,
+      "product": 0,
+      "sub_product": 0,
+      "issue": 0,
+      "sub_issue": 994,
+      "company_public_response": 70872,
+      "company": 0,
+      "state": 82,
+      "zip_code": 123,
+      "tags": 97788,
+      "submitted_via": 0,
+      "date_sent_to_company": 0,
+      "company_response_to_consumer": 0,
+      "timely_response": 0,
+      "complaint_id": 0
+    },
+    "categorical_cardinalities": {
+      "product": {
+        "count": 14,
+        "lower_bound": false
+      },
+      "sub_product": {
+        "count": 53,
+        "lower_bound": false
+      },
+      "issue": {
+        "count": 79,
+        "lower_bound": false
+      },
+      "sub_issue": {
+        "count": 181,
+        "lower_bound": false
+      },
+      "company_public_response": {
+        "count": 7,
+        "lower_bound": false
+      },
+      "company": {
+        "count": 751,
+        "lower_bound": false
+      },
+      "state": {
+        "count": 58,
+        "lower_bound": false
+      },
+      "tags": {
+        "count": 3,
+        "lower_bound": false
+      },
+      "submitted_via": {
+        "count": 4,
+        "lower_bound": false
+      },
+      "company_response_to_consumer": {
+        "count": 5,
+        "lower_bound": false
+      },
+      "timely_response": {
+        "count": 2,
+        "lower_bound": false
+      }
+    }
+  },
+  "etl": {
+    "input_rows": 100000,
+    "output_rows": 100000,
+    "exact_duplicates_removed": 0,
+    "duplicate_id_records_removed": 0,
+    "raw_duplicate_id_rows": 0,
+    "flagged_rows": 30,
+    "null_counts_after": {
+      "date_received": 0,
+      "product": 0,
+      "sub_product": 0,
+      "issue": 0,
+      "sub_issue": 994,
+      "company_public_response": 70872,
+      "company": 0,
+      "state": 82,
+      "zip_code": 123,
+      "tags": 97788,
+      "submitted_via": 0,
+      "date_sent_to_company": 0,
+      "company_response_to_consumer": 0,
+      "timely_response": 0,
+      "complaint_id": 0,
+      "consumer_complaint_narrative": 100000,
+      "consumer_consent_provided": 100000,
+      "consumer_disputed": 100000,
+      "date_received_raw": 0,
+      "invalid_date_received": 0,
+      "date_sent_to_company_raw": 0,
+      "invalid_date_sent_to_company": 0,
+      "received_year": 0,
+      "received_month_num": 0,
+      "received_month": 0,
+      "received_quarter": 0,
+      "received_year_month": 0,
+      "received_day_of_week": 0,
+      "sent_year": 0,
+      "sent_month": 0,
+      "days_to_send_company": 0,
+      "is_timely_response": 0,
+      "has_narrative": 100000,
+      "has_public_response": 0,
+      "has_sub_product": 0,
+      "has_sub_issue": 0,
+      "missing_complaint_id": 0,
+      "negative_days_to_send": 0,
+      "invalid_state": 0,
+      "invalid_zip_code": 0,
+      "unknown_timely_response": 0,
+      "response_status": 0,
+      "complaint_channel_group": 0,
+      "source_file": 0,
+      "source_row": 0
+    },
+    "quality_flags": {
+      "invalid_date_received": 0,
+      "invalid_date_sent_to_company": 0,
+      "missing_complaint_id": 0,
+      "negative_days_to_send": 0,
+      "invalid_state": 30,
+      "invalid_zip_code": 0,
+      "unknown_timely_response": 0
+    }
+  },
+  "validation": {
+    "clean_rows": 100000,
+    "fact_rows": 100000,
+    "duplicate_non_null_ids": 0,
+    "foreign_key_violations": [],
+    "quick_check": "ok",
+    "analysis_queries_executed": 22,
+    "view_samples": {
+      "vw_channel_analysis": [
+        {
+          "submitted_via": "Phone",
+          "total_complaints": 151,
+          "timely_responses": 148,
+          "late_responses": 3,
+          "unknown_timeliness": 0,
+          "timely_response_pct": 98.01,
+          "avg_days_to_send_company": 3.986754966887417,
+          "complaints_with_narratives": null,
+          "narrative_status_known": 0
+        },
+        {
+          "submitted_via": "Postal mail",
+          "total_complaints": 76,
+          "timely_responses": 74,
+          "late_responses": 2,
+          "unknown_timeliness": 0,
+          "timely_response_pct": 97.37,
+          "avg_days_to_send_company": 3.1447368421052633,
+          "complaints_with_narratives": null,
+          "narrative_status_known": 0
+        },
+        {
+          "submitted_via": "Referral",
+          "total_complaints": 123,
+          "timely_responses": 121,
+          "late_responses": 2,
+          "unknown_timeliness": 0,
+          "timely_response_pct": 98.37,
+          "avg_days_to_send_company": 2.130081300813008,
+          "complaints_with_narratives": null,
+          "narrative_status_known": 0
+        }
+      ],
+      "vw_company_performance": [
+        {
+          "company": "1st Franklin Financial Corporation",
+          "total_complaints": 2,
+          "timely_responses": 2,
+          "late_responses": 0,
+          "unknown_timeliness": 0,
+          "timely_response_pct": 100.0,
+          "avg_days_to_send_company": 0.0,
+          "complaints_with_narratives": null,
+          "narrative_status_known": 0
+        },
+        {
+          "company": "21ST MORTGAGE CORP.",
+          "total_complaints": 3,
+          "timely_responses": 3,
+          "late_responses": 0,
+          "unknown_timeliness": 0,
+          "timely_response_pct": 100.0,
+          "avg_days_to_send_company": 0.0,
+          "complaints_with_narratives": null,
+          "narrative_status_known": 0
+        },
+        {
+          "company": "2288984 Ontario Inc.",
+          "total_complaints": 1,
+          "timely_responses": 1,
+          "late_responses": 0,
+          "unknown_timeliness": 0,
+          "timely_response_pct": 100.0,
+          "avg_days_to_send_company": 0.0,
+          "complaints_with_narratives": null,
+          "narrative_status_known": 0
+        }
+      ],
+      "vw_complaint_overview": [
+        {
+          "total_complaints": 100000,
+          "timely_responses": 99694,
+          "late_responses": 306,
+          "unknown_timeliness": 0,
+          "timely_response_pct": 99.69,
+          "avg_days_to_send_company": 0.18763,
+          "complaints_with_narratives": null,
+          "narrative_status_known": 0
+        }
+      ],
+      "vw_issue_analysis": [
+        {
+          "issue": "Advertising and marketing, including promotional offers",
+          "total_complaints": 48,
+          "timely_responses": 48,
+          "late_responses": 0,
+          "unknown_timeliness": 0,
+          "timely_response_pct": 100.0,
+          "avg_days_to_send_company": 1.2291666666666667,
+          "complaints_with_narratives": null,
+          "narrative_status_known": 0
+        },
+        {
+          "issue": "Applying for a mortgage or refinancing an existing mortgage",
+          "total_complaints": 36,
+          "timely_responses": 33,
+          "late_responses": 3,
+          "unknown_timeliness": 0,
+          "timely_response_pct": 91.67,
+          "avg_days_to_send_company": 6.666666666666667,
+          "complaints_with_narratives": null,
+          "narrative_status_known": 0
+        },
+        {
+          "issue": "Attempts to collect debt not owed",
+          "total_complaints": 1457,
+          "timely_responses": 1414,
+          "late_responses": 43,
+          "unknown_timeliness": 0,
+          "timely_response_pct": 97.05,
+          "avg_days_to_send_company": 1.8366506520247083,
+          "complaints_with_narratives": null,
+          "narrative_status_known": 0
+        }
+      ],
+      "vw_monthly_complaints": [
+        {
+          "year_month": "2017-03",
+          "total_complaints": 3,
+          "timely_responses": 3,
+          "late_responses": 0,
+          "unknown_timeliness": 0,
+          "timely_response_pct": 100.0,
+          "avg_days_to_send_company": 0.6666666666666666,
+          "complaints_with_narratives": null,
+          "narrative_status_known": 0
+        },
+        {
+          "year_month": "2020-02",
+          "total_complaints": 1,
+          "timely_responses": 1,
+          "late_responses": 0,
+          "unknown_timeliness": 0,
+          "timely_response_pct": 100.0,
+          "avg_days_to_send_company": 0.0,
+          "complaints_with_narratives": null,
+          "narrative_status_known": 0
+        },
+        {
+          "year_month": "2021-10",
+          "total_complaints": 2,
+          "timely_responses": 2,
+          "late_responses": 0,
+          "unknown_timeliness": 0,
+          "timely_response_pct": 100.0,
+          "avg_days_to_send_company": 0.0,
+          "complaints_with_narratives": null,
+          "narrative_status_known": 0
+        }
+      ],
+      "vw_product_analysis": [
+        {
+          "product": "Checking or savings account",
+          "total_complaints": 1180,
+          "timely_responses": 1176,
+          "late_responses": 4,
+          "unknown_timeliness": 0,
+          "timely_response_pct": 99.66,
+          "avg_days_to_send_company": 0.9279661016949152,
+          "complaints_with_narratives": null,
+          "narrative_status_known": 0
+        },
+        {
+          "product": "Credit card",
+          "total_complaints": 1268,
+          "timely_responses": 1250,
+          "late_responses": 18,
+          "unknown_timeliness": 0,
+          "timely_response_pct": 98.58,
+          "avg_days_to_send_company": 1.5946372239747635,
+          "complaints_with_narratives": null,
+          "narrative_status_known": 0
+        },
+        {
+          "product": "Credit card or prepaid card",
+          "total_complaints": 10,
+          "timely_responses": 10,
+          "late_responses": 0,
+          "unknown_timeliness": 0,
+          "timely_response_pct": 100.0,
+          "avg_days_to_send_company": 0.2,
+          "complaints_with_narratives": null,
+          "narrative_status_known": 0
+        }
+      ],
+      "vw_response_performance": [
+        {
+          "company_response_to_consumer": "Closed with explanation",
+          "total_complaints": 43131,
+          "timely_responses": 43066,
+          "late_responses": 65,
+          "unknown_timeliness": 0,
+          "timely_response_pct": 99.85,
+          "avg_days_to_send_company": 0.2857341587257425,
+          "complaints_with_narratives": null,
+          "narrative_status_known": 0
+        },
+        {
+          "company_response_to_consumer": "Closed with monetary relief",
+          "total_complaints": 308,
+          "timely_responses": 308,
+          "late_responses": 0,
+          "unknown_timeliness": 0,
+          "timely_response_pct": 100.0,
+          "avg_days_to_send_company": 0.672077922077922,
+          "complaints_with_narratives": null,
+          "narrative_status_known": 0
+        },
+        {
+          "company_response_to_consumer": "Closed with non-monetary relief",
+          "total_complaints": 9094,
+          "timely_responses": 9094,
+          "late_responses": 0,
+          "unknown_timeliness": 0,
+          "timely_response_pct": 100.0,
+          "avg_days_to_send_company": 0.14427094787772157,
+          "complaints_with_narratives": null,
+          "narrative_status_known": 0
+        }
+      ],
+      "vw_state_analysis": [
+        {
+          "state": null,
+          "total_complaints": 82,
+          "timely_responses": 82,
+          "late_responses": 0,
+          "unknown_timeliness": 0,
+          "timely_response_pct": 100.0,
+          "avg_days_to_send_company": 2.2804878048780486,
+          "complaints_with_narratives": null,
+          "narrative_status_known": 0
+        },
+        {
+          "state": "AE",
+          "total_complaints": 6,
+          "timely_responses": 6,
+          "late_responses": 0,
+          "unknown_timeliness": 0,
+          "timely_response_pct": 100.0,
+          "avg_days_to_send_company": 0.0,
+          "complaints_with_narratives": null,
+          "narrative_status_known": 0
+        },
+        {
+          "state": "AK",
+          "total_complaints": 29,
+          "timely_responses": 29,
+          "late_responses": 0,
+          "unknown_timeliness": 0,
+          "timely_response_pct": 100.0,
+          "avg_days_to_send_company": 1.7241379310344827,
+          "complaints_with_narratives": null,
+          "narrative_status_known": 0
+        }
+      ]
+    }
+  },
+  "elapsed_seconds": 12.66
+}

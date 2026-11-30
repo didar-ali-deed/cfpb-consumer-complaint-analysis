@@ -6,6 +6,7 @@ PROCESSED = ROOT / 'data' / 'processed'
 DATABASE = ROOT / 'database' / 'complaints_mis.db'
 REPORTS = ROOT / 'reports'
 CHUNK_SIZE = 100_000
+RAW_DIR_CANDIDATES = [ROOT / 'data' / 'raw']
 STANDARD = ['date_received', 'product', 'sub_product', 'issue', 'sub_issue',
             'consumer_complaint_narrative', 'company_public_response', 'company',
             'state', 'zip_code', 'tags', 'consumer_consent_provided', 'submitted_via',
@@ -30,13 +31,19 @@ def prepare_dirs():
 
 def discover_sources(raw_dir=None):
     if raw_dir:
-        folder = Path(raw_dir).resolve()
-    elif (ROOT / 'complaint').is_dir():
-        folder = ROOT / 'complaint'
-    elif (ROOT / 'complaints.csv').is_dir():
-        folder = ROOT / 'complaints.csv'
+        candidate = Path(raw_dir).expanduser()
+        if not candidate.is_absolute():
+            candidate = ROOT / candidate
+        folder = candidate.resolve()
+        if not folder.is_dir():
+            raise FileNotFoundError(f'Raw data directory does not exist: {folder}')
     else:
-        raise FileNotFoundError('Raw folder not found. Supply --raw-dir PATH.')
+        folder = next((path for path in RAW_DIR_CANDIDATES if path.is_dir()), None)
+        if folder is None:
+            names = ', '.join(str(path.relative_to(ROOT)) for path in RAW_DIR_CANDIDATES)
+            raise FileNotFoundError(
+                f'Raw folder not found. Place CSV data in one of: {names}, or supply --raw-dir PATH.'
+            )
     inventory = [{'path': str(p.relative_to(folder)), 'bytes': p.stat().st_size,
                   'type': ''.join(p.suffixes)} for p in sorted(folder.rglob('*')) if p.is_file()]
     files = [p for p in sorted(folder.rglob('*')) if p.is_file() and

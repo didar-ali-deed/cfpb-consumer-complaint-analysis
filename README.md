@@ -1,4 +1,4 @@
-# CFPB Customer Complaint & Service Performance MIS
+# CFPB Consumer Complaint Analysis Project
 
 ## Project Overview
 
@@ -10,7 +10,7 @@ Help an MIS analyst monitor complaint trends, identify high-volume products and 
 
 ## Dataset
 
-The supplied extract is `complaints.csv/complaints.csv` (5,426,806,374 bytes). Although the requested default raw location was `complaint/`, that folder was not present. The pipeline detects `complaint/` first, then the actual `complaints.csv/` directory. It never moves or modifies raw files. You can override detection with `--raw-dir`.
+The starter dataset is `data/raw/cfpb_complaints_sample.csv`, a 100,000-row, 27.5 MB CFPB complaint sample with the same 15 source columns as the original extract. It contains the first 100,000 rows in the supplied export, spans 2017-03-30 through 2026-09-22, and retains the source values and labels. This is a source-ordered subset, not a random or statistically representative sample. Its `Timely response?` labels are highly imbalanced (99,694 Yes and 306 No), so model metrics are exploratory and the No-class test results have limited precision. Put compatible raw CSV/CSV.GZ files in `data/raw/`, or override with `--raw-dir`; relative paths are resolved from the project root. Raw files are never modified by the pipeline.
 
 The current extract contains 15 columns: Date received, Product, Sub-product, Issue, Sub-issue, Company public response, Company, State, ZIP code, Tags, Submitted via, Date sent to company, Company response to consumer, Timely response?, and Complaint ID. Narrative, consent, and consumer-disputed fields are absent. Availability is preserved in the profile and optional flags are null where information is unavailable.
 
@@ -29,13 +29,12 @@ Immutable CFPB CSV(s)
   → quality report + Power BI summary CSVs
 ```
 
-Profiling and transformation share one streaming pass. This avoids an unnecessary second scan of the multi-gigabyte raw source. Exact duplicates and duplicate IDs are checked across all chunks and files. SQLite batch transactions and disk-backed tracking keep memory usage bounded.
+Profiling and transformation share one streaming pass. Exact duplicates and duplicate IDs are checked across all chunks and files. SQLite batch transactions and disk-backed tracking keep memory usage bounded.
 
 ## Project Structure
 
 ```text
-complaint/                    # preferred immutable raw location, if present
-complaints.csv/complaints.csv # actual immutable supplied extract
+data/raw/cfpb_complaints_sample.csv # compact CFPB starter dataset (100,000 rows)
 src/
   __init__.py
   overview.py             # quick sample-based raw-data overview
@@ -43,6 +42,7 @@ src/
   profile_raw.py
   cleaning.py             # null, whitespace, and category normalization
   transforming.py         # date parsing, MIS features, and quality flags
+  timeliness_ml.py        # time-aware ML training, evaluation, and scoring
   clean_transform.py      # compatibility export for existing imports
   load_sqlite.py
   validate_etl.py
@@ -53,11 +53,13 @@ sql/
   04_analysis_queries.sql
 data/processed/               # clean CSV, duplicate audit, eight summary CSVs
 database/complaints_mis.db
+models/                       # generated ML model artifact
 logs/pipeline.log
 reports/
   data_quality_report.md      # generated run results
   profile.json               # machine-readable profile and validation samples
   powerbi_model_guide.md
+tests/test_real_data.py
 run_pipeline.py
 requirements.txt
 ```
@@ -111,6 +113,25 @@ Eight `vw_*` views cover overall, monthly, company, product, issue, state, chann
 
 See [Power BI model guide](reports/powerbi_model_guide.md) for SQLite ODBC/CSV import options, relationships, date handling, DAX measures, and six proposed dashboard pages. Import the star model for interactive slicing or the flat clean CSV for a simpler report. No PBIX file is created.
 
+## Machine Learning: Timeliness Risk Baseline
+
+After the full ETL has created `data/processed/complaints_clean.csv`, install the updated requirements and train a baseline classifier:
+
+```powershell
+python -m pip install -r requirements.txt
+python -m src.timeliness_ml train --sample-size 250000
+```
+
+The trainer streams the cleaned CSV and keeps a reproducible, bounded sample across the entire file. It predicts the source label `timely_response = No` using product, sub-product, issue, sub-issue, company, state, submission channel, and received year/month. It excludes sent dates, response fields, identifiers, and ZIP codes to avoid outcome leakage. Complaints on or after the median received date form a forward-in-time test set. The model is a class-weighted logistic-regression baseline; metrics and a ranked coefficient summary are written to `reports/timeliness_model_metrics.json`, and the model artifact is saved under `models/`.
+
+Score the cleaned CSV (or another CSV with the same cleaned columns) in chunks:
+
+```powershell
+python -m src.timeliness_ml predict --input data/processed/complaints_clean.csv
+```
+
+Row-level results are written to `data/processed/timeliness_predictions.csv`. `not_timely_score` is a ranking score from a class-weighted model; it is not a calibrated probability or a causal estimate. Treat the model as an exploratory screening tool, not a judgment about a company or an individual complaint.
+
 ## How to Run
 
 Use Python 3.10+ and sufficient free disk space for raw data, expanded CSV, database, temporary duplicate indexes, and replacement outputs. The 5.43 GB input produces larger combined outputs; tens of GB of free space are recommended. The runner is independent of the current working directory.
@@ -126,7 +147,7 @@ The overview command samples each input CSV and prints its columns, inferred str
 Optional configuration:
 
 ```powershell
-python run_pipeline.py --chunksize 50000 --raw-dir ./complaint --encoding utf-8-sig
+python run_pipeline.py --chunksize 50000 --raw-dir complaints --encoding utf-8-sig
 python -m compileall -q src run_pipeline.py
 python -m unittest discover -s tests -v
 ```

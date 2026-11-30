@@ -190,7 +190,7 @@ def run(args):
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--raw-dir', help='Raw directory; auto-detect complaint/ then complaints.csv/')
+    parser.add_argument('--raw-dir', help='Raw data directory; defaults to data/raw/')
     parser.add_argument('--chunksize', type=int, default=CHUNK_SIZE)
     parser.add_argument('--encoding', default='utf-8-sig')
     arguments = parser.parse_args()
