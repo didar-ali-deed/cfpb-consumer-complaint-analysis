@@ -10,7 +10,7 @@ import time
 import pandas as pd
 from src.config import ROOT, PROCESSED, DATABASE, REPORTS, CHUNK_SIZE, STANDARD, snake, prepare_dirs, discover_sources
 from src.profile_raw import RawProfile
-from src.clean_transform import transform
+from src.transforming import transform_data
 from src.load_sqlite import connect, initialize, insert_frame, build_model
 from src.validate_etl import validate_chunk, validate_database
 
@@ -122,7 +122,7 @@ def run(args):
                     new_ids = con.total_changes - changed
                 stats['raw_duplicate_id_rows'] += int(ids.notna().sum()) - new_ids
                 if output_columns is None:
-                    template = transform(raw.iloc[:0], available)
+                    template = transform_data(raw.iloc[:0], available)
                     # All source columns across files have a stable CSV position.
                     output_columns = list(template.columns) + [c for c in all_columns if c not in template] + ['source_file', 'source_row']
                     initialize(con, output_columns)
@@ -137,7 +137,7 @@ def run(args):
                     audit['source_row'] = audit.index + offset + 1
                     audit['exclusion_reason'] = exact.loc[audit.index].map({True:'exact_duplicate', False:'duplicate_complaint_id'})
                     audit.to_csv(audit_path, mode='a', index=False, header=not audit_path.exists())
-                clean = transform(raw.loc[~excluded], available)
+                clean = transform_data(raw.loc[~excluded], available)
                 clean['source_file'] = file_name
                 clean['source_row'] = pd.Series(clean.index + offset + 1, index=clean.index, dtype='Int64')
                 clean = clean.reindex(columns=output_columns)

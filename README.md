@@ -38,9 +38,12 @@ complaint/                    # preferred immutable raw location, if present
 complaints.csv/complaints.csv # actual immutable supplied extract
 src/
   __init__.py
+  overview.py             # quick sample-based raw-data overview
   config.py
   profile_raw.py
-  clean_transform.py
+  cleaning.py             # null, whitespace, and category normalization
+  transforming.py         # date parsing, MIS features, and quality flags
+  clean_transform.py      # compatibility export for existing imports
   load_sqlite.py
   validate_etl.py
 sql/
@@ -114,8 +117,11 @@ Use Python 3.10+ and sufficient free disk space for raw data, expanded CSV, data
 
 ```powershell
 python -m pip install -r requirements.txt
+python -m src.overview --sample-rows 10000
 python run_pipeline.py
 ```
+
+The overview command samples each input CSV and prints its columns, inferred string dtypes, sample missing values, and duplicate complaint IDs. Its counts are sample-based; the full pipeline creates the complete profile and quality report. Cleaning and transformation logic is separated into `src/cleaning.py` and `src/transforming.py` and is used by the pipeline.
 
 Optional configuration:
 
