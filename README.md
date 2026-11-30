@@ -2,7 +2,7 @@
 
 ## Project Overview
 
-A reproducible Python and SQLite MIS pipeline built on the **real CFPB Consumer Complaint Database** present in this workspace. It produces a cleaned dataset, a relational analytical model, operational SQL views, and Power BI-ready exports. No synthetic records are used.
+A reproducible Python and SQLite MIS pipeline built on the **real CFPB Consumer Complaint Database** present in this workspace. It produces a cleaned dataset, a relational analytical model, operational SQL views, summary exports, and a static Seaborn dashboard. No synthetic records are used.
 
 ## Business Problem
 
@@ -26,7 +26,7 @@ Immutable CFPB CSV(s)
   → clean CSV + SQLite cleaned table
   → dimensions + fact table + indexes + analytical views
   → database/row/key/query validation
-  → quality report + Power BI summary CSVs
+  → quality report + analysis summary CSVs + Seaborn dashboard PNG
 ```
 
 Profiling and transformation share one streaming pass. Exact duplicates and duplicate IDs are checked across all chunks and files. SQLite batch transactions and disk-backed tracking keep memory usage bounded.
@@ -43,6 +43,7 @@ src/
   cleaning.py             # null, whitespace, and category normalization
   transforming.py         # date parsing, MIS features, and quality flags
   timeliness_ml.py        # time-aware ML training, evaluation, and scoring
+  dashboard.py            # build a static dashboard from ETL summary exports
   clean_transform.py      # compatibility export for existing imports
   load_sqlite.py
   validate_etl.py
@@ -58,7 +59,7 @@ logs/pipeline.log
 reports/
   data_quality_report.md      # generated run results
   profile.json               # machine-readable profile and validation samples
-  powerbi_model_guide.md
+  cfpb_dashboard.png         # static Python/Seaborn dashboard
 tests/test_real_data.py
 run_pipeline.py
 requirements.txt
@@ -109,9 +110,19 @@ Foreign keys are enabled during loading. Null business IDs remain flagged; null 
 
 Eight `vw_*` views cover overall, monthly, company, product, issue, state, channel, and response-category performance. Timeliness percentages use known source Yes/No values; unknown counts remain visible. Views aggregate at query time and may take time on the full dataset. Generated summary CSVs provide fast portfolio/reporting entry points.
 
-## Power BI Model
+## Dashboard
 
-See [Power BI model guide](reports/powerbi_model_guide.md) for SQLite ODBC/CSV import options, relationships, date handling, DAX measures, and six proposed dashboard pages. Import the star model for interactive slicing or the flat clean CSV for a simpler report. No PBIX file is created.
+The project includes a static dashboard generated with Python, Pandas, Matplotlib, and Seaborn. It summarizes complaint volume over time, leading products and issues, and source-reported response timeliness. The PNG is a snapshot for review and portfolio use.
+
+![CFPB complaint analysis dashboard](reports/cfpb_dashboard.png)
+
+After running the ETL pipeline, regenerate it with:
+
+```powershell
+python -m src.dashboard
+```
+
+The dashboard reads the generated `vw_*.csv` summary exports in `data/processed/` and writes `reports/cfpb_dashboard.png`.
 
 ## Machine Learning: Timeliness Risk Baseline
 
@@ -165,10 +176,12 @@ Integration tests read 1,000 actual source records and use an isolated temporary
 | `database/complaints_mis.db` | Clean table, star model and views |
 | `reports/data_quality_report.md` | Actual run metrics and quality decisions |
 | `reports/profile.json` | Detailed profile and validation evidence |
+| `reports/cfpb_dashboard.png` | Static complaint analysis dashboard |
+| `src/dashboard.py` | Script to rebuild the dashboard from summary exports |
 | `sql/04_analysis_queries.sql` | 22 executable analytical queries |
 | `logs/pipeline.log` | Chunk progress, final status and exceptions |
 
 ## Technologies
 
-Python, Pandas, NumPy (Pandas array operations), built-in sqlite3, SQL, SQLite, CSV, logging, and Power BI-ready dimensional modeling. No database driver package or synthetic data generator is required.
+Python, Pandas, NumPy, Matplotlib, Seaborn, scikit-learn, built-in sqlite3, SQL, SQLite, CSV, and logging. No synthetic data generator is required.
 # cfpb-consumer-complaint-analysis
