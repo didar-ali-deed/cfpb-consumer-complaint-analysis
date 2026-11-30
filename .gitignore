@@ -1,0 +1,9 @@
+complaint/
+complaints.csv/
+data/processed/*
+database/*
+logs/*
+__pycache__/
+*.py[cod]
+.venv/
+.env
