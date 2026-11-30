@@ -50,6 +50,7 @@ src/
 sql/
   01_schema.sql
   02_indexes.sql
+  02_fact_indexes.sql
   03_views.sql
   04_analysis_queries.sql
 data/processed/               # clean CSV, duplicate audit, eight summary CSVs

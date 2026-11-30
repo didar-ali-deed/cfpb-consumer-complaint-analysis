@@ -18,9 +18,6 @@ INTEGER_FIELDS = ['received_year', 'received_month_num', 'received_quarter', 'se
                   'invalid_date_received', 'invalid_date_sent_to_company',
                   'missing_complaint_id', 'negative_days_to_send', 'invalid_state',
                   'invalid_zip_code', 'unknown_timely_response', 'source_row']
-DERIVED_TEXT = ['received_month', 'received_year_month', 'received_day_of_week',
-                'sent_month', 'response_status', 'complaint_channel_group',
-                'date_received_raw', 'date_sent_to_company_raw', 'source_file']
 
 def snake(name):
     return re.sub(r'[^a-z0-9]+', '_', name.strip().lower()).strip('_')
@@ -44,10 +41,11 @@ def discover_sources(raw_dir=None):
             raise FileNotFoundError(
                 f'Raw folder not found. Place CSV data in one of: {names}, or supply --raw-dir PATH.'
             )
-    inventory = [{'path': str(p.relative_to(folder)), 'bytes': p.stat().st_size,
-                  'type': ''.join(p.suffixes)} for p in sorted(folder.rglob('*')) if p.is_file()]
-    files = [p for p in sorted(folder.rglob('*')) if p.is_file() and
-             (p.name.lower().endswith('.csv') or p.name.lower().endswith('.csv.gz'))]
+    paths = [path for path in sorted(folder.rglob('*')) if path.is_file()]
+    inventory = [{'path': str(path.relative_to(folder)), 'bytes': path.stat().st_size,
+                  'type': ''.join(path.suffixes)} for path in paths]
+    files = [path for path in paths if
+             path.name.lower().endswith(('.csv', '.csv.gz'))]
     if not files:
         raise FileNotFoundError(f'No CSV or CSV.GZ dataset found in {folder}; inventory: {inventory}')
     return folder, files, inventory

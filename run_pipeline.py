@@ -5,7 +5,6 @@ import hashlib
 import json
 import logging
 from pathlib import Path
-import sqlite3
 import time
 import pandas as pd
 from src.config import ROOT, PROCESSED, DATABASE, REPORTS, CHUNK_SIZE, STANDARD, snake, prepare_dirs, discover_sources

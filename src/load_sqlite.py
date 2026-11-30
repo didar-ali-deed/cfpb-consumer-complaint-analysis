@@ -46,7 +46,7 @@ def build_model(con):
         SELECT CAST(REPLACE(date, '-', '') AS INTEGER), date,
             CAST(strftime('%Y',date) AS INTEGER), CAST(strftime('%m',date) AS INTEGER),
             strftime('%Y-%m',date), (CAST(strftime('%m',date) AS INTEGER)+2)/3 FROM calendar''')
-    # Dimension indexes support null-safe IS joins, including unknown attribute values.
+    # Natural-key indexes make the following fact-table joins efficient.
     con.executescript((ROOT / 'sql/02_indexes.sql').read_text(encoding='utf-8'))
     with con:
         con.execute('''INSERT INTO fact_complaints
@@ -65,7 +65,8 @@ def build_model(con):
             JOIN dim_location l ON l.state IS c.state AND l.zip_code IS c.zip_code
             LEFT JOIN dim_date dr ON dr.date=c.date_received
             LEFT JOIN dim_date ds ON ds.date=c.date_sent_to_company''')
-    con.executescript((ROOT / 'sql/02_indexes.sql').read_text(encoding='utf-8'))
+    # Build fact indexes once the bulk insert has finished.
+    con.executescript((ROOT / 'sql/02_fact_indexes.sql').read_text(encoding='utf-8'))
     con.executescript((ROOT / 'sql/03_views.sql').read_text(encoding='utf-8'))
     con.execute('ANALYZE')
     con.commit()
