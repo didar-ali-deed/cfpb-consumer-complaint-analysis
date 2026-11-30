@@ -171,3 +171,4 @@ Integration tests read 1,000 actual source records and use an isolated temporary
 ## Technologies
 
 Python, Pandas, NumPy (Pandas array operations), built-in sqlite3, SQL, SQLite, CSV, logging, and Power BI-ready dimensional modeling. No database driver package or synthetic data generator is required.
+# cfpb-consumer-complaint-analysis
